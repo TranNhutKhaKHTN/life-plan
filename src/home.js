@@ -2,6 +2,7 @@ import './style.css'
 import './pages.css'
 import { DEFAULTS, simulate, runway, fmt } from './model.js'
 import { IDEAS } from './ideas-data.js'
+import { SEED_TASKS } from './plan-data.js'
 
 const params = (() => {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('lifeplan.params.v1')) } } catch { return { ...DEFAULTS } }
@@ -9,8 +10,21 @@ const params = (() => {
 const rw = runway(params)
 const bRows = simulate('B', params)
 const built = IDEAS.filter((i) => i.stage === 'built').length
+const tasks = (() => { try { return JSON.parse(localStorage.getItem('lifeplan.tasks.v1')) || SEED_TASKS } catch { return SEED_TASKS } })()
+const todayIso = new Date().toLocaleDateString('sv-SE')
+const openTasks = tasks.filter((t) => t.status !== 'done')
+const nextTask = [...openTasks].sort((a, b) => a.start.localeCompare(b.start)).find((t) => t.end >= todayIso)
 
 const CARDS = [
+  {
+    href: './plan.html', icon: '🗓️', color: 'var(--s-b)',
+    title: 'Timeline sắp tới',
+    desc: 'Lịch các việc cần làm: sửa CV, hoàn thiện workflow, apply, phỏng vấn…',
+    stats: [
+      ['Việc chưa xong', `${openTasks.length}`],
+      ['Việc tiếp theo', nextTask ? nextTask.title : '—'],
+    ],
+  },
   {
     href: './finance.html', icon: '💰', color: 'var(--s-a)',
     title: 'Tài chính cá nhân',
@@ -32,7 +46,7 @@ const CARDS = [
   { icon: '🎯', title: 'Tìm việc', desc: 'Pipeline ứng tuyển, phỏng vấn và offer.', soon: true },
   { icon: '📚', title: 'Học tập & kỹ năng', desc: 'Lộ trình học, khoá học, sách đang đọc.', soon: true },
   { icon: '🏡', title: 'Gia đình', desc: 'Kế hoạch chung của hai vợ chồng, lịch học của vợ.', soon: true },
-  { icon: '🗓️', title: 'Mục tiêu 2027', desc: 'Mục tiêu năm và review theo quý.', soon: true },
+  { icon: '🏁', title: 'Mục tiêu 2027', desc: 'Mục tiêu năm và review theo quý.', soon: true },
 ]
 
 document.querySelector('#app').innerHTML = `

@@ -93,9 +93,13 @@ function detailHTML(i, full) {
     ${i.metric ? `<div class="metric"><b>${esc(i.metric[0])}</b><span>${esc(i.metric[1])}</span></div>` : ''}
     ${i.flow ? `<h3>Quy trình</h3><ol class="flow-steps">${i.flow.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}
     ${i.features ? `<h3>Tính năng nổi bật</h3><div class="features">${i.features.map(([t, d]) => `<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>` : ''}
+    ${i.pricing ? `<h3>Mô hình doanh thu</h3><div class="pricing">${i.pricing.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''}
+    ${i.risks ? `<h3>Rủi ro cần xử lý</h3><div class="risks">${i.risks.map(([t, d]) => `<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>` : ''}
+    ${i.scores ? `<h3>Đánh giá</h3><div class="scores">${i.scores.map(([l, n, t, bad]) => `<div class="score ${bad ? 'bad' : ''}"><span>${esc(l)}</span><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span><b>${esc(t)}</b></div>`).join('')}</div>` : ''}
+    ${i.verdict ? `<div class="verdict"><b>Khuyến nghị</b><p>${esc(i.verdict)}</p></div>` : ''}
     <dl class="kv">
       <div><dt>Khách hàng tiềm năng</dt><dd>${esc(i.who)}</dd></div>
-      ${i.revenue ? `<div><dt>Mô hình doanh thu</dt><dd>${esc(i.revenue)}</dd></div>` : ''}
+      ${i.revenue && !i.pricing ? `<div><dt>Mô hình doanh thu</dt><dd>${esc(i.revenue)}</dd></div>` : ''}
       ${i.folder ? `<div><dt>Thư mục code</dt><dd><code>startup/${esc(i.folder)}</code></dd></div>` : ''}
     </dl>`
   const work = `
