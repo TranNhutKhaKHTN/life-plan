@@ -27,6 +27,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 $('#app').innerHTML = `
   <header class="top">
     <div>
+      <a class="back" href="./">← Trang chủ</a>
       <p class="eyebrow">Kế hoạch cá nhân · 12/2026 → 2028</p>
       <h1>Các luồng có thể xảy ra</h1>
       <p class="lead">Mô phỏng dòng tiền của hai vợ chồng theo từng kịch bản. Đơn vị: triệu VND. Sửa số ở cột trái, mọi thứ cập nhật ngay.</p>
