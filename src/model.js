@@ -7,6 +7,8 @@ export const DEFAULTS = {
   savings: 0,
   netSalary: 34,
   grossSalary: 38,
+  spouseIncome: 0,
+  spouseFromIdx: 0, // tháng bắt đầu có thu nhập của vợ
   severanceMonths: 3,
   severanceBasis: 'net',
   severanceIdx: 1, // nhận đền bù trong 01/2027
@@ -35,7 +37,7 @@ export const SCENARIOS = [
   { id: 'D', name: 'Khởi nghiệp toàn thời gian', short: 'Startup', color: 'var(--s-d)',
     desc: 'Dùng đền bù làm runway cho ý tưởng startup, hết thời hạn mà chưa có doanh thu thì quay lại đi làm.' },
   { id: 'E', name: 'Xấu nhất: không có thu nhập', short: 'Xấu nhất', color: 'var(--s-e)',
-    desc: 'Stress test: từ 02/2027 không có đồng thu nhập nào. Cho biết tiền đủ sống đến khi nào.' },
+    desc: 'Stress test: từ 02/2027 bạn không có đồng thu nhập nào (vẫn tính thu nhập của vợ nếu có). Cho biết tiền đủ sống đến khi nào.' },
 ]
 
 export function monthList(n) {
@@ -84,6 +86,7 @@ export function simulate(id, p, n = p.horizon) {
     const inc = []
     const exp = []
     if (seg.income > 0) inc.push({ label: seg.kind === 'current' ? 'Thu nhập hiện tại' : seg.label, amount: seg.income })
+    if (p.spouseIncome > 0 && mo.i >= p.spouseFromIdx) inc.push({ label: 'Thu nhập của vợ', amount: p.spouseIncome })
     if (mo.i === p.severanceIdx) inc.push({ label: `Đền bù ${p.severanceMonths} tháng`, amount: severance(p), big: true })
     const bhtnStart = OFFBOARD_IDX + 1
     if (p.bhtn && id !== 'A' && mo.i >= bhtnStart && mo.i < bhtnStart + p.bhtnMonths &&
@@ -119,6 +122,9 @@ export function runway(p) {
 
 export const avgMonthlyCost = (p) =>
   p.living + p.otherMonthly + (p.tuition * tuitionMonthNums(p).length) / 12
+
+// Thu nhập bạn cần tự kiếm mỗi tháng để không âm quỹ, sau khi trừ phần vợ đóng góp
+export const minOwnIncome = (p) => Math.max(0, avgMonthlyCost(p) - p.spouseIncome)
 
 export const fmt = (v, digits = 1) =>
   `${v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('vi-VN', { maximumFractionDigits: digits })} tr`
