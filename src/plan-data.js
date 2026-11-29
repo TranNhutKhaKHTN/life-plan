@@ -14,7 +14,7 @@ export const STATUSES = [
 // Mốc cố định lấy từ kế hoạch tài chính
 export const MILESTONES = [
   { date: '2027-01-31', title: 'Offboard', kind: 'mile' },
-  { date: '2027-02-01', title: 'Học phí vợ', kind: 'money' },
+  { date: '2027-02-01', title: 'Học phí', kind: 'money' },
   { date: '2027-03-31', title: 'Hạn tìm việc FE', kind: 'warn' },
 ]
 

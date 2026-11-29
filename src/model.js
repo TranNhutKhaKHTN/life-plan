@@ -83,7 +83,7 @@ export function simulate(id, p, n = p.horizon) {
     const seg = segs.find((s) => mo.i >= s.from && mo.i <= s.to)
     const inc = []
     const exp = []
-    if (seg.income > 0) inc.push({ label: seg.kind === 'current' ? 'Lương công ty cũ' : seg.label, amount: seg.income })
+    if (seg.income > 0) inc.push({ label: seg.kind === 'current' ? 'Thu nhập hiện tại' : seg.label, amount: seg.income })
     if (mo.i === p.severanceIdx) inc.push({ label: `Đền bù ${p.severanceMonths} tháng`, amount: severance(p), big: true })
     const bhtnStart = OFFBOARD_IDX + 1
     if (p.bhtn && id !== 'A' && mo.i >= bhtnStart && mo.i < bhtnStart + p.bhtnMonths &&
@@ -92,7 +92,7 @@ export function simulate(id, p, n = p.horizon) {
     }
     exp.push({ label: 'Ăn uống, trọ (2 người)', amount: p.living })
     if (p.otherMonthly > 0) exp.push({ label: 'Chi phí khác', amount: p.otherMonthly })
-    if (tMonths.includes(mo.m)) exp.push({ label: 'Học phí của vợ', amount: p.tuition, big: true })
+    if (tMonths.includes(mo.m)) exp.push({ label: 'Học phí', amount: p.tuition, big: true })
     if (seg.kind === 'startup') exp.push({ label: 'Chi phí startup', amount: p.startupBurn })
     const income = inc.reduce((a, b) => a + b.amount, 0)
     const expense = exp.reduce((a, b) => a + b.amount, 0)
