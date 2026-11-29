@@ -72,7 +72,7 @@ $('#app').innerHTML = `
 const FIELDS = [
   ['Tài chính hiện tại', [
     ['savings', 'Tiền tiết kiệm hiện có', 'num'],
-    ['netSalary', 'Lương NET hiện tại', 'num'],
+    ['netSalary', 'Tổng thu nhập NET hiện tại', 'num'],
     ['grossSalary', 'Lương GROSS hiện tại', 'num'],
   ]],
   ['Đền bù khi offboard', [
@@ -83,7 +83,7 @@ const FIELDS = [
   ['Chi phí', [
     ['living', 'Ăn uống, trọ / tháng', 'num'],
     ['otherMonthly', 'Chi phí khác / tháng', 'num'],
-    ['tuition', 'Học phí vợ / học kỳ', 'num'],
+    ['tuition', 'Học phí / học kỳ', 'num'],
     ['tuitionMonths', 'Tháng đóng học phí', 'text'],
   ]],
   ['Giả định kịch bản', [
@@ -171,7 +171,7 @@ function renderKpis(p, rw) {
   const avg = avgMonthlyCost(p)
   const rwText = rw.months === Infinity ? '∞' : `${rw.months} tháng`
   $('#kpis').innerHTML = [
-    ['Tiền có trong tay khi nghỉ việc', fmt(cash), `tiết kiệm + 2 tháng lương + đền bù ${fmt(sev)}`],
+    ['Tiền có trong tay khi nghỉ việc', fmt(cash), `tiết kiệm + 2 tháng thu nhập + đền bù ${fmt(sev)}`],
     ['Chi phí trung bình / tháng', fmt(avg), `${fmt(p.living)} sinh hoạt + học phí chia đều`],
     ['Runway nếu không có thu nhập', rwText, rw.lastOk ? `đủ sống đến hết ${rw.lastOk.label}` : 'không bao giờ âm'],
     ['Thu nhập tối thiểu để không âm', `${fmt(avg)}/th`, 'mốc sàn khi chọn công việc khác'],
@@ -274,7 +274,7 @@ function renderTimeline(p) {
       ${events((m) => m.i === p.severanceIdx ? { cls: 'in', text: `+${Math.round(severance(p))}`, title: `Đền bù ${fmt(severance(p))}` } : null)}
 
       <div class="tl-label">Chi lớn</div>
-      ${events((m) => base[m.i].exp.find((e) => e.big) ? { cls: 'out', text: `−${p.tuition}`, title: `Học phí của vợ ${fmt(p.tuition)}` } : null)}
+      ${events((m) => base[m.i].exp.find((e) => e.big) ? { cls: 'out', text: `−${p.tuition}`, title: `Học phí ${fmt(p.tuition)}` } : null)}
 
       ${sims.map(([s, rows]) => `
         <div class="tl-label scen-label ${s.id === state.sel ? 'selected' : ''}" data-id="${s.id}">
@@ -397,7 +397,7 @@ const ADVICE = {
   D: (p, sum) => [
     `Giới hạn ngân sách startup: ${fmt(p.startupBurn)}/tháng × ${p.startupMonths} tháng = ${fmt(p.startupBurn * p.startupMonths)}.`,
     'Đặt tiêu chí "kill" rõ ràng trước khi bắt đầu, ví dụ: sau 3 tháng phải có 10 khách trả tiền.',
-    'Tách riêng quỹ học phí của vợ, không dùng cho startup.',
+    'Tách riêng quỹ học phí, không dùng cho startup.',
     sum.firstNeg ? '⚠ Với số liệu hiện tại kịch bản này hết tiền. Hãy giảm thời gian thử hoặc chi phí.' : 'Bắt đầu validate ngay trong 2 tháng free để giảm rủi ro.',
   ],
   E: (p) => {
@@ -416,9 +416,9 @@ function renderInsights(p, rw, sums) {
   const safe = SCENARIOS.filter((s) => !sums[s.id].firstNeg).map((s) => s.id)
   const bad = SCENARIOS.filter((s) => sums[s.id].firstNeg).map((s) => s.id)
   const items = [
-    ['💰', `Đền bù + 2 tháng lương free cho bạn <b>${fmt(p.netSalary * 2 + severance(p))}</b>. Đây là runway chính.`],
+    ['💰', `Đền bù + 2 tháng thu nhập free cho bạn <b>${fmt(p.netSalary * 2 + severance(p))}</b>. Đây là runway chính.`],
     ['🛟', rw.lastOk ? `Kể cả trường hợp xấu nhất, gia đình vẫn trụ được <b>${rw.months} tháng</b> sau offboard (đến hết ${rw.lastOk.label}). Hạn tìm việc ${p.searchMonths} tháng nằm trong vùng an toàn.` : 'Tiền tiết kiệm đủ để không bao giờ âm.'],
-    ['🎯', `Mọi công việc mang lại ≥ <b>${fmt(avg)}/tháng</b> đều giúp quỹ không bị hụt. Lương FE hiện tại gấp ${(p.netSalary / avg).toFixed(1)} lần mức này.`],
+    ['🎯', `Mọi công việc mang lại ≥ <b>${fmt(avg)}/tháng</b> đều giúp quỹ không bị hụt. Tổng thu nhập hiện tại gấp ${(p.netSalary / avg).toFixed(1)} lần mức này.`],
     ['🎓', `Học phí ${fmt(p.tuition)}/kỳ là khoản lớn nhất. Nên tách riêng ${fmt(p.tuition * 2)} cho 2 học kỳ tới ngay khi nhận đền bù.`],
     ['📊', `Kịch bản không âm tiền: <b>${safe.join(', ') || 'không có'}</b>.${bad.length ? ` Có rủi ro âm tiền: <b>${bad.join(', ')}</b>.` : ''}`],
   ]

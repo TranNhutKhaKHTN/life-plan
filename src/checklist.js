@@ -15,7 +15,7 @@ export const CHECKLIST = [
   {
     id: 'p2', title: 'Giai đoạn 2 · Tìm việc toàn lực', when: '01/02 → 31/03/2027',
     items: [
-      'Tách riêng quỹ học phí của vợ ngay khi nhận đền bù',
+      'Tách riêng quỹ học phí ngay khi nhận đền bù',
       'Nộp hồ sơ hưởng trợ cấp thất nghiệp (trong vòng 3 tháng kể từ ngày nghỉ)',
       'Giữ chi tiêu sinh hoạt ≤ 10 tr/tháng',
       'Nhận freelance/contract nhỏ nếu có, để giữ dòng tiền',
