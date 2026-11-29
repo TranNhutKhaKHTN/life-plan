@@ -1,7 +1,7 @@
 import './style.css'
 import {
   DEFAULTS, SCENARIOS, OFFBOARD_IDX, monthList, simulate, summarize, runway,
-  severance, avgMonthlyCost, fmt,
+  severance, avgMonthlyCost, minOwnIncome, fmt,
 } from './model.js'
 import { CHECKLIST } from './checklist.js'
 
@@ -72,8 +72,10 @@ $('#app').innerHTML = `
 const FIELDS = [
   ['Tài chính hiện tại', [
     ['savings', 'Tiền tiết kiệm hiện có', 'num'],
-    ['netSalary', 'Tổng thu nhập NET hiện tại', 'num'],
-    ['grossSalary', 'Lương GROSS hiện tại', 'num'],
+    ['netSalary', 'Lương NET hiện tại của bạn', 'num'],
+    ['grossSalary', 'Lương GROSS hiện tại của bạn', 'num'],
+    ['spouseIncome', 'Thu nhập của vợ / tháng', 'num'],
+    ['spouseFromIdx', 'Vợ bắt đầu có thu nhập từ', 'monthLong'],
   ]],
   ['Đền bù khi offboard', [
     ['severanceMonths', 'Số tháng đền bù', 'num'],
@@ -112,6 +114,7 @@ function renderInputs() {
         else if (type === 'text') ctl = `<input type="text" data-k="${k}" value="${esc(v)}" placeholder="vd: 2,8">`
         else if (type === 'bool') ctl = `<label class="switch"><input type="checkbox" data-k="${k}" ${v ? 'checked' : ''}><span></span></label>`
         else if (type === 'basis') ctl = `<select data-k="${k}"><option value="net" ${v === 'net' ? 'selected' : ''}>Lương NET</option><option value="gross" ${v === 'gross' ? 'selected' : ''}>Lương GROSS</option></select>`
+        else if (type === 'monthLong') ctl = `<select data-k="${k}">${monthList(state.p.horizon).map((m) => `<option value="${m.i}" ${+v === m.i ? 'selected' : ''}>${m.label}</option>`).join('')}</select>`
         else ctl = `<select data-k="${k}">${months.map((m) => `<option value="${m.i}" ${+v === m.i ? 'selected' : ''}>${m.label}</option>`).join('')}</select>`
         return `<label class="field ${type}"><span>${label}</span><div class="ctl">${ctl}</div></label>`
       }).join('')}
@@ -167,14 +170,16 @@ function render() {
 
 function renderKpis(p, rw) {
   const sev = severance(p)
-  const cash = p.savings + p.netSalary * OFFBOARD_IDX + sev
+  const spouseEarly = p.spouseIncome * Math.max(0, OFFBOARD_IDX - p.spouseFromIdx)
+  const cash = p.savings + p.netSalary * OFFBOARD_IDX + spouseEarly + sev
   const avg = avgMonthlyCost(p)
+  const need = minOwnIncome(p)
   const rwText = rw.months === Infinity ? '∞' : `${rw.months} tháng`
   $('#kpis').innerHTML = [
-    ['Tiền có trong tay khi nghỉ việc', fmt(cash), `tiết kiệm + 2 tháng thu nhập + đền bù ${fmt(sev)}`],
+    ['Tiền có trong tay khi nghỉ việc', fmt(cash), `tiết kiệm + 2 tháng lương${spouseEarly ? ' + thu nhập của vợ' : ''} + đền bù ${fmt(sev)}`],
     ['Chi phí trung bình / tháng', fmt(avg), `${fmt(p.living)} sinh hoạt + học phí chia đều`],
     ['Runway nếu không có thu nhập', rwText, rw.lastOk ? `đủ sống đến hết ${rw.lastOk.label}` : 'không bao giờ âm'],
-    ['Thu nhập tối thiểu để không âm', `${fmt(avg)}/th`, 'mốc sàn khi chọn công việc khác'],
+    ['Thu nhập tối thiểu để không âm', `${fmt(need)}/th`, p.spouseIncome > 0 ? `đã trừ ${fmt(p.spouseIncome)} vợ đóng góp` : 'mốc sàn khi chọn công việc khác'],
   ].map(([t, v, s], i) => `
     <div class="kpi ${i === 2 ? 'accent' : ''}"><span>${t}</span><b>${v}</b><small>${s}</small></div>`).join('')
 }
@@ -390,7 +395,7 @@ const ADVICE = {
     'Chấp nhận offer lương thấp hơn một chút nếu sát hạn chót. Mức thu nhập ổn định quan trọng hơn.',
   ],
   C: (p) => [
-    `Plan B cần thu nhập ≥ ${fmt(avgMonthlyCost(p))}/tháng để không bị âm quỹ.`,
+    `Plan B cần thu nhập ≥ ${fmt(minOwnIncome(p))}/tháng để không bị âm quỹ${p.spouseIncome > 0 ? ' (đã tính phần vợ đóng góp)' : ''}.`,
     'Lựa chọn tận dụng kỹ năng FE: freelance (Upwork, outsource), contract ngắn hạn, dạy FE, nhận làm website/landing page cho SME.',
     'Vẫn tiếp tục ứng tuyển FE song song, Plan B chỉ là cầu nối.',
   ],
@@ -412,13 +417,15 @@ const ADVICE = {
 
 /* Insights */
 function renderInsights(p, rw, sums) {
-  const avg = avgMonthlyCost(p)
+  const need = minOwnIncome(p)
   const safe = SCENARIOS.filter((s) => !sums[s.id].firstNeg).map((s) => s.id)
   const bad = SCENARIOS.filter((s) => sums[s.id].firstNeg).map((s) => s.id)
   const items = [
-    ['💰', `Đền bù + 2 tháng thu nhập free cho bạn <b>${fmt(p.netSalary * 2 + severance(p))}</b>. Đây là runway chính.`],
+    ['💰', `Đền bù + 2 tháng lương free cho bạn <b>${fmt(p.netSalary * 2 + severance(p))}</b>. Đây là runway chính.`],
     ['🛟', rw.lastOk ? `Kể cả trường hợp xấu nhất, gia đình vẫn trụ được <b>${rw.months} tháng</b> sau offboard (đến hết ${rw.lastOk.label}). Hạn tìm việc ${p.searchMonths} tháng nằm trong vùng an toàn.` : 'Tiền tiết kiệm đủ để không bao giờ âm.'],
-    ['🎯', `Mọi công việc mang lại ≥ <b>${fmt(avg)}/tháng</b> đều giúp quỹ không bị hụt. Tổng thu nhập hiện tại gấp ${(p.netSalary / avg).toFixed(1)} lần mức này.`],
+    ['🎯', need > 0
+      ? `Mọi công việc mang lại ≥ <b>${fmt(need)}/tháng</b> đều giúp quỹ không bị hụt${p.spouseIncome > 0 ? `, nhờ vợ đóng góp ${fmt(p.spouseIncome)}/tháng` : ''}. Lương FE hiện tại gấp ${(p.netSalary / need).toFixed(1)} lần mức này.`
+      : `Thu nhập của vợ ${fmt(p.spouseIncome)}/tháng đã đủ trang trải chi phí trung bình. Mọi thu nhập thêm của bạn đều là tiền tích luỹ.`],
     ['🎓', `Học phí ${fmt(p.tuition)}/kỳ là khoản lớn nhất. Nên tách riêng ${fmt(p.tuition * 2)} cho 2 học kỳ tới ngay khi nhận đền bù.`],
     ['📊', `Kịch bản không âm tiền: <b>${safe.join(', ') || 'không có'}</b>.${bad.length ? ` Có rủi ro âm tiền: <b>${bad.join(', ')}</b>.` : ''}`],
   ]
