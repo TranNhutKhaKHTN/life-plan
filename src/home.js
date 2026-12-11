@@ -3,6 +3,7 @@ import './pages.css'
 import { DEFAULTS, simulate, runway, fmt } from './model.js'
 import { IDEAS } from './ideas-data.js'
 import { SEED_TASKS } from './plan-data.js'
+import { PHASES } from './channel-data.js'
 
 const params = (() => {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('lifeplan.params.v1')) } } catch { return { ...DEFAULTS } }
@@ -14,6 +15,9 @@ const tasks = (() => { try { return JSON.parse(localStorage.getItem('lifeplan.ta
 const todayIso = new Date().toLocaleDateString('sv-SE')
 const openTasks = tasks.filter((t) => t.status !== 'done')
 const nextTask = [...openTasks].sort((a, b) => a.start.localeCompare(b.start)).find((t) => t.end >= todayIso)
+
+const CH_PHASE = PHASES.find((p) => todayIso >= p.from && todayIso <= p.to)
+const CH_LAST = (() => { try { return (JSON.parse(localStorage.getItem('lifeplan.channel.log.v1')) || []).sort((a, b) => b.month.localeCompare(a.month))[0] } catch { return null } })()
 
 const CARDS = [
   {
@@ -41,6 +45,15 @@ const CARDS = [
     stats: [
       ['Ý tưởng', `${IDEAS.length}`],
       ['Đã build', `${built}`],
+    ],
+  },
+  {
+    href: './channel.html', icon: '📺', color: 'var(--s-c)',
+    title: 'Kênh 1 tỷ/năm',
+    desc: 'Lộ trình 5 giai đoạn xây 2 kênh tới 83 tr/tháng, cổng KPI và nhật ký số liệu.',
+    stats: [
+      ['Giai đoạn', CH_PHASE ? `GĐ${CH_PHASE.no} · ${CH_PHASE.title}` : '—'],
+      ['Doanh thu tháng gần nhất', CH_LAST ? `${CH_LAST.revenue || 0} tr` : '—'],
     ],
   },
   { icon: '🎯', title: 'Tìm việc', desc: 'Pipeline ứng tuyển, phỏng vấn và offer.', soon: true },

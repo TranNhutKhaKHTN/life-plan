@@ -16,6 +16,8 @@ export const MILESTONES = [
   { date: '2027-01-31', title: 'Offboard', kind: 'mile' },
   { date: '2027-02-01', title: 'Học phí', kind: 'money' },
   { date: '2027-03-31', title: 'Hạn tìm việc FE', kind: 'warn' },
+  { date: '2027-06-30', title: 'Cổng kênh: 10k follower', kind: 'mile' },
+  { date: '2027-12-31', title: 'Cổng kênh: 50k + doanh thu đầu', kind: 'mile' },
 ]
 
 export const SEED_TASKS = [

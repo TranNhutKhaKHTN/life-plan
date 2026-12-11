@@ -10,6 +10,7 @@ export default defineConfig({
         finance: resolve(__dirname, 'finance.html'),
         ideas: resolve(__dirname, 'ideas.html'),
         plan: resolve(__dirname, 'plan.html'),
+        channel: resolve(__dirname, 'channel.html'),
       },
     },
   },
