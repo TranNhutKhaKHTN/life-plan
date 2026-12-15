@@ -11,6 +11,7 @@ export default defineConfig({
         ideas: resolve(__dirname, 'ideas.html'),
         plan: resolve(__dirname, 'plan.html'),
         channel: resolve(__dirname, 'channel.html'),
+        priority: resolve(__dirname, 'priority.html'),
       },
     },
   },

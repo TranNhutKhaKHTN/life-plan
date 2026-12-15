@@ -4,6 +4,7 @@ import { DEFAULTS, simulate, runway, fmt } from './model.js'
 import { IDEAS } from './ideas-data.js'
 import { SEED_TASKS } from './plan-data.js'
 import { PHASES } from './channel-data.js'
+import { TASKS as PR_TASKS } from './priority-data.js'
 
 const params = (() => {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('lifeplan.params.v1')) } } catch { return { ...DEFAULTS } }
@@ -19,7 +20,20 @@ const nextTask = [...openTasks].sort((a, b) => a.start.localeCompare(b.start)).f
 const CH_PHASE = PHASES.find((p) => todayIso >= p.from && todayIso <= p.to)
 const CH_LAST = (() => { try { return (JSON.parse(localStorage.getItem('lifeplan.channel.log.v1')) || []).sort((a, b) => b.month.localeCompare(a.month))[0] } catch { return null } })()
 
+const PR_TOTAL = PR_TASKS.reduce((n, t) => n + t.steps.length, 0)
+const PR_DONE = (() => { try { return Object.values(JSON.parse(localStorage.getItem('lifeplan.priority.checks.v1')) || {}).filter(Boolean).length } catch { return 0 } })()
+const PR_NEXT = [...PR_TASKS].filter((t) => t.due && t.due >= todayIso).sort((a, b) => a.due.localeCompare(b.due))[0]
+
 const CARDS = [
+  {
+    href: './priority.html', icon: '🎯', color: 'var(--s-e)',
+    title: 'Ưu tiên tháng 12',
+    desc: 'Ma trận gấp / quan trọng cho migrate data, CV, tìm trọ, video và extension.',
+    stats: [
+      ['Đã xong', `${PR_DONE}/${PR_TOTAL} bước`],
+      ['Hạn gần nhất', PR_NEXT ? `${PR_NEXT.title} (${PR_NEXT.dueLabel})` : '—'],
+    ],
+  },
   {
     href: './plan.html', icon: '🗓️', color: 'var(--s-b)',
     title: 'Timeline sắp tới',
